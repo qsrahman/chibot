@@ -4,6 +4,8 @@ All notable changes to the codebase are documented in this file. Format follows 
 
 ## [Unreleased]
 
+## [0.26.4] - 2026-12-01
+
 ### Changed
 
 - **The Sources list under an answer starts collapsed**, also when the answer has citation chips (it used to open then).
