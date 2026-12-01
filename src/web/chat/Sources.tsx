@@ -1,27 +1,14 @@
 import { Link } from 'react-router'
-import { citedNumbers, hasBareCitation } from './citations.ts'
 import { type Answer } from './turns.ts'
-import {
-  numberedSources,
-  type Source,
-  sourceHost,
-  sourcesOf,
-} from './sources.ts'
+import { type Source, sourceHost, sourcesOf } from './sources.ts'
 import { Summary } from '../ui/Summary.tsx'
 
-/**
- * The pages the answer searched or read, as cards under "Sources". Collapsed,
- * unless the answer cites them with numbered chips: then the cards are the
- * list those numbers refer to.
- */
+/** The pages the answer searched or read, as cards under "Sources". Collapsed. */
 export function Sources({ answer }: { answer: Answer }) {
   const sources = sourcesOf(answer)
   if (sources.length === 0) return null
-  const cites =
-    citedNumbers(answer.text, sources).length > 0 ||
-    hasBareCitation(answer.text, numberedSources(answer.tools))
   return (
-    <details className="sources" open={cites || undefined}>
+    <details className="sources">
       <Summary>Sources · {sources.length}</Summary>
       <ul className="source-list">
         {sources.map((source, i) => (

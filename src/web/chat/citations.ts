@@ -1,6 +1,3 @@
-import { sourceKey } from './sourcesContext.ts'
-import type { Source } from './sources.ts'
-
 /**
  * A citation is a link to one of the answer's sources whose text is only its
  * number: `[1](https://…)` or `[[1]](https://…)`. The model can't know the
@@ -10,30 +7,11 @@ import type { Source } from './sources.ts'
  */
 export const isCitationLabel = (text: string) => /^\[?\d{1,3}\]?$/.test(text)
 
-/** The numbers (1-based) of the sources the text cites, in order, once each. */
-export function citedNumbers(text: string, sources: Source[]): number[] {
-  const keys = sources.map((s) => sourceKey(s.url))
-  const cited = new Set<number>()
-  for (const [, label, href] of text.matchAll(
-    /\[(\[?\d{1,3}\]?)\]\(([^)\s]+)\)/g,
-  )) {
-    const at = keys.indexOf(sourceKey(href!))
-    if (at >= 0 && isCitationLabel(label!)) cited.add(at + 1)
-  }
-  return [...cited]
-}
-
 // "[4]" or "[7, 8]" written as plain text. Not after a letter or digit, which
 // is an index (`items[1]`), nor before "(", which is already a link.
 const BARE = /(?<!\w)\[(\d{1,3}(?:\s*,\s*\d{1,3})*)\](?!\()/g
 
 const numbersIn = (group: string) => group.split(',').map(Number)
-
-/** Whether the text has a bare number that stands for a numbered result. */
-export const hasBareCitation = (text: string, numbered: Map<number, string>) =>
-  [...text.matchAll(BARE)].some(([, group]) =>
-    numbersIn(group!).every((n) => numbered.has(n)),
-  )
 
 interface Node {
   type: string

@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
-  citedNumbers,
-  hasBareCitation,
   isCitationLabel,
   remarkBareCitations,
 } from '../../../src/web/chat/citations.ts'
@@ -23,22 +21,6 @@ describe('isCitationLabel', () => {
     expect(
       ['', 'the guide', '1a', '[[1]]', '1234'].map(isCitationLabel),
     ).toEqual([false, false, false, false, false])
-  })
-})
-
-describe('citedNumbers', () => {
-  vi.stubGlobal('location', { origin: 'http://localhost:3000' })
-
-  it('lists the sources cited by number, once each, by their place in the list', () => {
-    const text =
-      'One [1](https://b.test/y) and again [[2]](https://b.test/y#top), then [3](/c/abc) and [1](https://a.test/x).'
-    expect(citedNumbers(text, sources)).toEqual([2, 3, 1])
-  })
-
-  it('ignores links to other pages, and links with words', () => {
-    const text =
-      '[1](https://elsewhere.test/) and [the guide](https://a.test/x) and plain [1].'
-    expect(citedNumbers(text, sources)).toEqual([])
   })
 })
 
@@ -125,12 +107,5 @@ describe('bare citations', () => {
       link('https://c.test/', 'note [1]'),
     ]
     expect(run(kept)).toEqual(kept)
-  })
-
-  it('says whether a text has one', () => {
-    expect(hasBareCitation('So [1].', numbered)).toBe(true)
-    expect(hasBareCitation('So [4] or [1](https://a.test/).', numbered)).toBe(
-      false,
-    )
   })
 })

@@ -950,8 +950,8 @@ test('numbered citations are chips that open a card about their source', async (
     'href',
     'https://nowhere.test/x',
   )
-  // The cards under the answer are open, as the chips refer to them.
-  await expect(page.locator('.sources .source-num').first()).toBeVisible()
+  // The cards under the answer are collapsed until asked for.
+  await expect(page.locator('.sources .source-list')).toBeHidden()
 
   const chip = chips.nth(1)
   const card = message.locator('.cite-pop').nth(1)

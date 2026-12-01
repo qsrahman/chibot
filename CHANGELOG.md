@@ -4,6 +4,10 @@ All notable changes to the codebase are documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Changed
+
+- **The Sources list under an answer starts collapsed**, also when the answer has citation chips (it used to open then).
+
 ### Fixed
 
 - **Web searches that answer with a numbered list** (title, address, snippet) showed no sources at all; they now appear under **Sources**.

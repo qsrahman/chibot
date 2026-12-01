@@ -561,8 +561,9 @@ Environment variables:
   sources list comes from the tool result: chibot's own tools, chats made with
   the removed `web_search` and `fetch_url`, and MCP web tools (`mcpSources`:
   tools named like a search or fetch, whose output is JSON with a web address
-  and title, or `Title:` / `URL:` lines; a server with another shape shows as
-  that tool's text, without Sources).
+  and title, `Title:` / `URL:` lines, or a numbered list of results, whose
+  numbers a bare `[4]` in the answer then links to; a server with another shape
+  shows as that tool's text, without Sources).
 - **Known gaps in long-chat summaries** (left out on purpose, see
   [CONTEXT.md](CONTEXT.md)): a JSON export leaves out summaries (one is written
   again when the chat next grows), and the summary is a separate user-role

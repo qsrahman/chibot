@@ -154,6 +154,7 @@ for (const scheme of ['light', 'dark', 'macchiato', 'latte'] as const) {
         ],
       })
       await page.goto(`/c/${id}`)
+      await page.getByText('Sources · 1').click()
       await expect(page.locator('.sources .source-list')).toBeVisible()
       expect(await violations(page), 'chip and cards').toEqual([])
       await page.locator('.cite-chip').focus()

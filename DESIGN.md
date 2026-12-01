@@ -490,9 +490,9 @@ fitted to the window (16 px radius). Esc or a click outside closes it;
 **Sources.** Below the answer, a `<details>` in 14 px muted text, "Sources ·
 n", listing each page as a card (`--surface`, 1 px `--border`, 16 px radius, in
 a grid of at least 192 px columns): its number in `--cite-fg`, its title
-(`--fg`, two lines, ellipsis) and a 12 px host name. It is collapsed, except
-when the answer cites with chips: then it starts open, as the list the numbers
-refer to.
+(`--fg`, two lines, ellipsis) and a 12 px host name. It is collapsed until
+opened, also when the answer cites with chips (each chip's card names its
+source).
 
 **Citations.** A link whose text is only a number to one of the answer's
 sources is a chip (as is a bare `[4]` that stands for a search's numbered
