@@ -22,3 +22,65 @@ export function citedNumbers(text: string, sources: Source[]): number[] {
   }
   return [...cited]
 }
+
+// "[4]" or "[7, 8]" written as plain text. Not after a letter or digit, which
+// is an index (`items[1]`), nor before "(", which is already a link.
+const BARE = /(?<!\w)\[(\d{1,3}(?:\s*,\s*\d{1,3})*)\](?!\()/g
+
+const numbersIn = (group: string) => group.split(',').map(Number)
+
+/** Whether the text has a bare number that stands for a numbered result. */
+export const hasBareCitation = (text: string, numbered: Map<number, string>) =>
+  [...text.matchAll(BARE)].some(([, group]) =>
+    numbersIn(group!).every((n) => numbered.has(n)),
+  )
+
+interface Node {
+  type: string
+  value?: string
+  url?: string
+  children?: Node[]
+}
+
+/** One run of text, with the bare numbers that are known made into links. */
+function linked(node: Node, numbered: Map<number, string>): Node[] {
+  const text = node.value!
+  const out: Node[] = []
+  let end = 0
+  for (const match of text.matchAll(BARE)) {
+    const numbers = numbersIn(match[1]!)
+    if (!numbers.every((n) => numbered.has(n))) continue
+    if (match.index > end) {
+      out.push({ type: 'text', value: text.slice(end, match.index) })
+    }
+    for (const n of numbers) {
+      out.push({
+        type: 'link',
+        url: numbered.get(n)!,
+        children: [{ type: 'text', value: String(n) }],
+      })
+    }
+    end = match.index + match[0].length
+  }
+  if (end === 0) return [node]
+  if (end < text.length) out.push({ type: 'text', value: text.slice(end) })
+  return out
+}
+
+/**
+ * A remark plugin for models that cite a search's numbered results as "[4]"
+ * rather than with the link they were asked for: each such number becomes that
+ * link, which the chat then shows as a citation. Code and links are left alone.
+ */
+export function remarkBareCitations(numbered: Map<number, string>) {
+  const turn = (node: Node) => {
+    if (node.type === 'link' || node.type === 'linkReference') return
+    node.children?.forEach(turn)
+    if (node.children) {
+      node.children = node.children.flatMap((child) =>
+        child.type === 'text' ? linked(child, numbered) : [child],
+      )
+    }
+  }
+  return () => (tree: Node) => turn(tree)
+}

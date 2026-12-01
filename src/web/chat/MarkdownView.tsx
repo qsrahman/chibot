@@ -3,6 +3,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useState,
   type ComponentProps,
   type ReactNode,
@@ -27,8 +28,13 @@ import { normalizedUrl } from '../../shared/media.ts'
 import { MediaContext } from './mediaContext.ts'
 import { playableKind, RemoteMedia } from './RemoteMedia.tsx'
 import { CitationChip } from './CitationChip.tsx'
-import { isCitationLabel } from './citations.ts'
-import { LiveContext, SourcesContext, sourceKey } from './sourcesContext.ts'
+import { isCitationLabel, remarkBareCitations } from './citations.ts'
+import {
+  LiveContext,
+  NumberedContext,
+  SourcesContext,
+  sourceKey,
+} from './sourcesContext.ts'
 import { useWrapCode } from '../ui/appearance.ts'
 import { countLines, fileName, isCollapsible, saveText } from './codeBlock.ts'
 import type { Source } from './sources.ts'
@@ -109,10 +115,18 @@ export const MarkdownView = memo(function MarkdownView({
   text: string
 }) {
   const math = useKatex(text)
+  const numbered = useContext(NumberedContext)
+  const plugins = useMemo(
+    () => [
+      ...remarkPlugins,
+      remarkBareCitations(new Map(JSON.parse(numbered))),
+    ],
+    [numbered],
+  )
   return (
     <div className="markdown">
       <ReactMarkdown
-        remarkPlugins={remarkPlugins}
+        remarkPlugins={plugins}
         rehypePlugins={math ? [math, rehypeHighlight] : [rehypeHighlight]}
         components={components}
       >

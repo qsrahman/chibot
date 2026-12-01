@@ -495,7 +495,8 @@ when the answer cites with chips: then it starts open, as the list the numbers
 refer to.
 
 **Citations.** A link whose text is only a number to one of the answer's
-sources is a chip: a 20 px pill, `--cite-bg` with `--cite-fg` text (12 px, 500,
+sources is a chip (as is a bare `[4]` that stands for a search's numbered
+result): a 20 px pill, `--cite-bg` with `--cite-fg` text (12 px, 500,
 about 6:1), `--accent` with `--accent-fg` while its card is open; it is a
 real button. Hover (mouse), focus or a tap opens a native `popover="auto"`
 card placed by anchor positioning above the chip (flipping), 300 px wide:

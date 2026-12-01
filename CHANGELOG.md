@@ -4,6 +4,11 @@ All notable changes to the codebase are documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Web searches that answer with a numbered list** (title, address, snippet) showed no sources at all; they now appear under **Sources**.
+- **Bare reference numbers** such as `[4]`, which some models write instead of a link, are now citation chips that open that search result. A number stays plain text when two searches in the answer gave it to different pages.
+
 ## [0.26.3] - 2026-11-28
 
 ### Changed

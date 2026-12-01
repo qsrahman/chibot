@@ -7,10 +7,14 @@ import { ImageViewer, opensViewer, type ViewedImage } from './ImageViewer.tsx'
 import { Markdown } from './Markdown.tsx'
 import { TOUCH_ONLY, useMediaQuery } from '../ui/useMediaQuery.ts'
 import { AnswerActions, Interrupted, UserActions } from './TurnActions.tsx'
-import { LiveContext, SourcesContext } from './sourcesContext.ts'
+import {
+  LiveContext,
+  NumberedContext,
+  SourcesContext,
+} from './sourcesContext.ts'
 import { interrupted, type ToolActivity, type Turn } from './turns.ts'
 import { nextStepOf, holdBackCard, shownText } from './nextStep.ts'
-import { sourcesOf } from './sources.ts'
+import { numberedSources, sourcesOf } from './sources.ts'
 import { NextStepCard } from './NextStepCard.tsx'
 import { NEXT_STEP_TOOL } from '../../shared/tools.ts'
 import { describeUsedMemory } from './usedMemory.ts'
@@ -87,6 +91,7 @@ export function TurnView({
   const saved = question.itemId !== null
   // The links in the answer to these are numbered, as in the list under it.
   const sources = answer ? sourcesOf(answer) : []
+  const numbered = JSON.stringify([...numberedSources(answer?.tools ?? [])])
   const usedMemory = describeUsedMemory(answer?.memories ?? [])
   // Without a card a model wrote out as text (see `nextStepInText`).
   const text = !answer
@@ -202,9 +207,11 @@ export function TurnView({
       {text ? (
         <div className="message assistant">
           <SourcesContext value={sources}>
-            <LiveContext value={Boolean(pending)}>
-              <Markdown text={text} />
-            </LiveContext>
+            <NumberedContext value={numbered}>
+              <LiveContext value={Boolean(pending)}>
+                <Markdown text={text} />
+              </LiveContext>
+            </NumberedContext>
           </SourcesContext>
         </div>
       ) : (

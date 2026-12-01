@@ -10,6 +10,8 @@ export interface Source {
   kind?: 'chat' | 'file'
   /** What the search found there, for the card a citation opens. */
   snippet?: string
+  /** The number the tool's own output gave it, if it numbered its results. */
+  ref?: number
 }
 
 /** Where a source is from, in a few words: a site's host, or what kind of thing it is. */
@@ -51,6 +53,25 @@ export function sourcesOf(answer: Answer): Source[] {
     }
   }
   return [...found.values()]
+}
+
+/**
+ * The address each number of the tools' numbered results stands for, so a
+ * bare `[4]` in the answer can be linked. Every search counts from 1, so a
+ * number that two of them gave to different pages is left out: it could mean
+ * either.
+ */
+export function numberedSources(tools: ToolActivity[]): Map<number, string> {
+  const found = new Map<number, string | null>()
+  for (const tool of tools) {
+    for (const { ref, url } of toolSources(tool)) {
+      if (ref === undefined) continue
+      found.set(ref, found.has(ref) && found.get(ref) !== url ? null : url)
+    }
+  }
+  return new Map(
+    [...found].filter((entry): entry is [number, string] => entry[1] !== null),
+  )
 }
 
 /** The sources one tool call found or read (see `sourcesOf`). */
@@ -120,6 +141,12 @@ export function toolSources(tool: ToolActivity): Source[] {
   return [...found.values()]
 }
 
+// A result in a numbered list: "4. Title (host, date)", then its address and
+// perhaps a snippet on indented lines of their own.
+const NUMBERED_RESULT =
+  /^(\d{1,3})\. (.+)\r?\n[ \t]+(https?:\/\/\S+)[ \t]*(?:\r?\n[ \t]+(.+))?$/gm
+const SITE_NOTE = /\s*\([\w-]+(?:\.[\w-]+)+(?:, [^()]*)?\)\s*$/
+
 // MCP tools that search or read the web, by their own name (`brave_web_search`,
 // `fetch`, `scrape`…): a tool that merely has a URL in its data (issues, files)
 // is not a source of the answer.
@@ -127,11 +154,11 @@ const WEB_TOOL = /search|fetch|scrape|crawl|browse|extract|read_?(url|page)/i
 
 /**
  * The pages an MCP web search or page-reading tool found or read. Servers
- * differ in what they send, so this takes the two common shapes: JSON, in the
+ * differ in what they send, so this takes the common shapes: JSON, in the
  * whole output or one value to a paragraph (Brave's), where any object with a
- * web address and a title is a result; and text with `Title:`, `URL:` and
- * `Description:` lines. A page-reading tool called with a `url` argument read
- * that page.
+ * web address and a title is a result; text with `Title:`, `URL:` and
+ * `Description:` lines; and a numbered list (see `NUMBERED_RESULT`). A
+ * page-reading tool called with a `url` argument read that page.
  */
 function mcpSources(tool: ToolActivity): Source[] {
   const name = mcpToolName(tool.name)?.tool
@@ -140,15 +167,24 @@ function mcpSources(tool: ToolActivity): Source[] {
   const wrapped = parseJson<{ result?: unknown }>(tool.output).result
   const output = typeof wrapped === 'string' ? wrapped : tool.output
   const found: Source[] = []
-  const add = (url: unknown, title: unknown, snippet: unknown) => {
+  const add = (
+    url: unknown,
+    title: unknown,
+    snippet: unknown,
+    ref?: number,
+  ) => {
     const parsed = webUrl(url)
     if (parsed) {
       found.push({
         url: parsed.href,
         title: sourceTitle(title, parsed.href),
         ...snippetOf(snippet),
+        ...(ref !== undefined && { ref }),
       })
     }
+  }
+  for (const [, ref, title, url, snippet] of output.matchAll(NUMBERED_RESULT)) {
+    add(url, title!.replace(SITE_NOTE, ''), snippet, Number(ref))
   }
   const walk = (value: unknown, depth = 0) => {
     if (depth > 6 || typeof value !== 'object' || value === null) return

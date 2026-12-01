@@ -388,7 +388,8 @@ banner says so with a Retry button, and the page reconnects by itself once
   - **Citations:** when a claim rests on a page, past chat or project file,
     the answer marks it with a numbered chip; hover, focus or tap it for the
     source's title, snippet and a link to open it. The numbers match the
-    cards under **Sources**.
+    cards under **Sources**. A model that writes only `[4]` after a search
+    with numbered results gets a chip for that result too.
   - **MCP servers' tools** (see [MCP servers](#mcp-servers)): shown as
     "Used read_file · files", with the arguments and result. Images they
     return appear in the answer and are kept with the chat. **Stop** cancels

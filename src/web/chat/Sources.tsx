@@ -1,7 +1,12 @@
 import { Link } from 'react-router'
-import { citedNumbers } from './citations.ts'
+import { citedNumbers, hasBareCitation } from './citations.ts'
 import { type Answer } from './turns.ts'
-import { type Source, sourceHost, sourcesOf } from './sources.ts'
+import {
+  numberedSources,
+  type Source,
+  sourceHost,
+  sourcesOf,
+} from './sources.ts'
 import { Summary } from '../ui/Summary.tsx'
 
 /**
@@ -12,11 +17,11 @@ import { Summary } from '../ui/Summary.tsx'
 export function Sources({ answer }: { answer: Answer }) {
   const sources = sourcesOf(answer)
   if (sources.length === 0) return null
+  const cites =
+    citedNumbers(answer.text, sources).length > 0 ||
+    hasBareCitation(answer.text, numberedSources(answer.tools))
   return (
-    <details
-      className="sources"
-      open={citedNumbers(answer.text, sources).length > 0 || undefined}
-    >
+    <details className="sources" open={cites || undefined}>
       <Summary>Sources · {sources.length}</Summary>
       <ul className="source-list">
         {sources.map((source, i) => (
