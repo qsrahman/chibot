@@ -11,13 +11,18 @@ for (const [network, prefix, type] of [
   ['127.0.0.0', 8, 'ipv4'],
   ['169.254.0.0', 16, 'ipv4'], // link-local, cloud metadata
   ['172.16.0.0', 12, 'ipv4'],
+  ['192.0.0.0', 24, 'ipv4'], // protocol assignments
   ['192.168.0.0', 16, 'ipv4'],
+  ['198.18.0.0', 15, 'ipv4'], // benchmarking
+  ['224.0.0.0', 4, 'ipv4'], // multicast
+  ['240.0.0.0', 4, 'ipv4'], // reserved, and broadcast
   ['::', 128, 'ipv6'],
   ['::1', 128, 'ipv6'],
   ['64:ff9b::', 96, 'ipv6'], // NAT64: an IPv4 address behind the prefix
   ['2002::', 16, 'ipv6'], // 6to4: an IPv4 address in the middle
   ['fc00::', 7, 'ipv6'], // unique local
   ['fe80::', 10, 'ipv6'], // link-local
+  ['ff00::', 8, 'ipv6'], // multicast
 ] as const) {
   PRIVATE.addSubnet(network, prefix, type)
 }

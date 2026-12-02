@@ -39,16 +39,29 @@ describe('publicOnly', () => {
     '::ffff:127.0.0.1',
     '64:ff9b::7f00:1',
     '2002:7f00:1::',
+    '192.0.0.8',
+    '198.18.0.1',
+    '198.19.255.255',
+    '224.0.0.251',
+    '240.0.0.1',
+    '255.255.255.255',
+    'ff02::1',
   ])('refuses %s', (address) => {
     expect(publicOnly(address)).toBe(false)
   })
 
-  it.each(['8.8.8.8', '93.184.216.34', '2606:4700:4700::1111'])(
-    'allows %s',
-    (address) => {
-      expect(publicOnly(address)).toBe(true)
-    },
-  )
+  it.each([
+    '8.8.8.8',
+    '93.184.216.34',
+    '2606:4700:4700::1111',
+    // Just outside the blocked ranges.
+    '192.0.1.1',
+    '198.17.255.255',
+    '198.20.0.1',
+    '223.255.255.254',
+  ])('allows %s', (address) => {
+    expect(publicOnly(address)).toBe(true)
+  })
 })
 
 describe('MediaProxy', () => {

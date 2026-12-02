@@ -4,6 +4,10 @@ All notable changes to the codebase are documented in this file. Format follows 
 
 ## [Unreleased]
 
+### Security
+
+- **Linked images and media** are no longer fetched from multicast, broadcast, reserved or benchmarking addresses (`224.0.0.0/4`, `240.0.0.0/4`, `198.18.0.0/15`, `192.0.0.0/24`, `ff00::/8`), besides the private and local ones already refused. Some VPN and proxy tools answer every name with a `198.18.x.x` address; with one of those, linked media is now refused.
+
 ## [0.26.4] - 2026-12-01
 
 ### Changed
